@@ -1,6 +1,5 @@
 package com.example.shoeapp.screens
 
-
 import android.os.Build
 import android.view.View
 import android.view.WindowInsetsController
@@ -24,14 +23,13 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.navigation.NavController
 import com.example.shoeapp.navigation.Screen
-
+import androidx.compose.foundation.background
 
 @Composable
 fun LoginScreen(navController: NavController) {
     val activity = LocalActivity.current
     val view = LocalView.current
 
-    // ✅ Safely apply status bar transparency inside a SideEffect block
     SideEffect {
         activity?.let {
             val window = it.window
@@ -50,15 +48,15 @@ fun LoginScreen(navController: NavController) {
         }
     }
 
-    // 🔽 Your existing UI code stays unchanged 🔽
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(WindowInsets.systemBars.asPaddingValues()) // ⬅️ adds top padding for status bar
-            .padding(24.dp), // ⬅️ your custom padding
+            .background(MaterialTheme.colorScheme.background) // ✅ dynamic background
+            .padding(WindowInsets.systemBars.asPaddingValues())
+            .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
         Card(
@@ -70,7 +68,9 @@ fun LoginScreen(navController: NavController) {
                     shape = RoundedCornerShape(12.dp)
                 ),
             shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface // ✅ adaptive card
+            ),
             elevation = CardDefaults.cardElevation(6.dp)
         ) {
             Column(
@@ -84,7 +84,7 @@ fun LoginScreen(navController: NavController) {
                     text = "Welcome Back!",
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurface, // ✅ text color
                     modifier = Modifier.padding(bottom = 32.dp)
                 )
 
@@ -111,7 +111,11 @@ fun LoginScreen(navController: NavController) {
                     onClick = { navController.navigate(Screen.Home.route) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .height(56.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF3E5A9E),
+                        contentColor = Color.White
+                    )
                 ) {
                     Text("Login", fontSize = 18.sp)
                 }
@@ -127,7 +131,8 @@ fun LoginScreen(navController: NavController) {
                             withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
                                 append("Sign up")
                             }
-                        }
+                        },
+                        color = MaterialTheme.colorScheme.onSurface // ✅ text color
                     )
                 }
             }

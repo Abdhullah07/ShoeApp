@@ -1,24 +1,30 @@
 package com.example.shoeapp.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.shoeapp.R
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.background
-
+import kotlinx.coroutines.delay
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 
 data class Shoe(
     val name: String,
@@ -38,24 +44,21 @@ fun ShopScreen(navController: NavController, cartViewModel: CartViewModel = andr
         Shoe("Averin Flow", R.drawable.shoe6, "149.99", "Maximum cushioning with a sleek build"),
         Shoe("Averin Glide", R.drawable.shoe7, "89.99", "Lightweight, breathable, and urban-ready"),
         Shoe("Averin Core", R.drawable.shoe8, "109.99", "Bold styling with stable performance")
-
     )
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF9DBBFA))
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        items(products.size) { index ->
+        items(products) { product ->
             ShoeCard(
-                product = products[index],
-                onAddToCart = { cartViewModel.addToCart(products[index]) },
+                product = product,
+                onAddToCart = { cartViewModel.addToCart(product) },
                 onClickDetail = {
-                    navController.navigate(
-                        "details/${products[index].name}/${products[index].image}/${products[index].price}/${products[index].description}"
-                    )
+                    navController.navigate("details/${product.name}/${product.image}/${product.price}/${product.description}")
                 }
             )
         }
@@ -64,13 +67,25 @@ fun ShopScreen(navController: NavController, cartViewModel: CartViewModel = andr
 
 @Composable
 fun ShoeCard(product: Shoe, onAddToCart: () -> Unit, onClickDetail: () -> Unit) {
+    var addedToCart by remember { mutableStateOf(false) }
+    var triggerAnimation by remember { mutableStateOf(false) }
+
+    // Reset animation after delay
+    if (triggerAnimation) {
+        LaunchedEffect(Unit) {
+            delay(1200)
+            addedToCart = false
+            triggerAnimation = false
+        }
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClickDetail() },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White // ✅ sets the background of the card to white
+            containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -89,17 +104,17 @@ fun ShoeCard(product: Shoe, onAddToCart: () -> Unit, onClickDetail: () -> Unit) 
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
-
             ) {
                 Text(
                     product.name,
                     fontSize = 20.sp,
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     "$${product.price}",
                     fontSize = 16.sp,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -107,17 +122,36 @@ fun ShoeCard(product: Shoe, onAddToCart: () -> Unit, onClickDetail: () -> Unit) 
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(onClick = onAddToCart) {
+                Button(
+                    onClick = {
+                        onAddToCart()
+                        addedToCart = true
+                        triggerAnimation = true
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF3E5A9E),
+                        contentColor = Color.White
+                    )
+                ) {
                     Text("Add to Cart")
                 }
 
+                AnimatedVisibility(
+                    visible = addedToCart,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut()
+                ) {
+                    Text("✓ Added", color = Color(0xFF3E5A9E))
+                }
+
                 Button(
-                    onClick = { /* Buy Now click - optional */ },
+                    onClick = { /* Buy Now click */ },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary
+                        containerColor = Color(0xFF4A4A60),
+                        contentColor = Color.White
                     )
                 ) {
                     Text("Buy Now")

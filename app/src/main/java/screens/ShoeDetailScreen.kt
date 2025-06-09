@@ -1,5 +1,6 @@
 package com.example.shoeapp.screens
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -7,19 +8,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.ui.graphics.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,9 +32,10 @@ fun ShoeDetailScreen(
     desc: String
 ) {
     val configuration = LocalConfiguration.current
-    val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    // ✅ NEW: Theme-aware colors
-    val background = MaterialTheme.colorScheme.surface
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    val background = MaterialTheme.colorScheme.background
+    val surface = MaterialTheme.colorScheme.surface
     val textColor = MaterialTheme.colorScheme.onSurface
 
     Scaffold(
@@ -42,13 +44,15 @@ fun ShoeDetailScreen(
                 title = { Text("Shoe Details", color = textColor) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back",
-                        tint = textColor // ✅ tint added
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = textColor
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors( // ✅ background added
-                    containerColor = background
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = surface
                 )
             )
         }
@@ -57,12 +61,10 @@ fun ShoeDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(background) // ✅ dark-mode-friendly background
-                .background(Color(0xFF9DBBFA))
+                .background(background) // ✅ Correct background
                 .padding(if (isLandscape) 16.dp else 24.dp)
         ) {
             if (isLandscape) {
-                // Landscape layout - side by side
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
@@ -94,22 +96,23 @@ fun ShoeDetailScreen(
                         Text(
                             text = name,
                             fontSize = 22.sp,
-                            style = MaterialTheme.typography.headlineSmall
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = textColor
                         )
                         Text(
-                            text = "LKR $price",
+                            text = " $price",
                             fontSize = 18.sp,
-                            color = Color.Black
+                            color = textColor
                         )
                         Text(
                             text = desc,
                             fontSize = 16.sp,
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = textColor
                         )
                     }
                 }
             } else {
-                // Portrait layout - vertical stack
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -131,17 +134,19 @@ fun ShoeDetailScreen(
                     Text(
                         text = name,
                         fontSize = 22.sp,
-                        style = MaterialTheme.typography.headlineSmall
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = textColor
                     )
                     Text(
-                        text = "LKR $price",
+                        text = " $ $price",
                         fontSize = 18.sp,
-                        color = Color.Black
+                        color = textColor
                     )
                     Text(
                         text = desc,
                         fontSize = 16.sp,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = textColor
                     )
 
                     Spacer(modifier = Modifier.height(32.dp))

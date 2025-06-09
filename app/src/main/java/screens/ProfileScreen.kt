@@ -24,7 +24,6 @@ import com.example.shoeapp.navigation.Screen
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 
-
 @Composable
 fun ProfileScreen(navController: NavController, toggleTheme: () -> Unit) {
     var email by remember { mutableStateOf("") }
@@ -39,7 +38,7 @@ fun ProfileScreen(navController: NavController, toggleTheme: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF9DBBFA))
+            .background(MaterialTheme.colorScheme.background) // ✅ adaptive background
             .padding(16.dp)
     ) {
         val cardModifier = if (screenWidth < 600.dp) {
@@ -54,7 +53,9 @@ fun ProfileScreen(navController: NavController, toggleTheme: () -> Unit) {
         ) {
             Card(
                 modifier = cardModifier.heightIn(max = 800.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
                 elevation = CardDefaults.cardElevation(6.dp)
             ) {
                 Column(
@@ -77,26 +78,26 @@ fun ProfileScreen(navController: NavController, toggleTheme: () -> Unit) {
                         text = "Welcome, Abdullah!",
                         style = MaterialTheme.typography.titleMedium,
                         fontSize = 18.sp,
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
-                    // 🛠 Account Settings Section
                     Text(
                         text = "Account Settings",
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold
                     )
-
 
                     Button(
                         onClick = { showPasswordField = !showPasswordField },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF3E5A9E), // ✅ locked blue
+                            contentColor = Color.White
+                        )
                     ) {
                         Text(
-                            if (showPasswordField) "Hide Password Change" else "Change Password",
-                            color = Color.White
+                            if (showPasswordField) "Hide Password Change" else "Change Password"
                         )
                     }
 
@@ -106,30 +107,34 @@ fun ProfileScreen(navController: NavController, toggleTheme: () -> Unit) {
                             value = password,
                             onValueChange = { password = it },
                             label = { Text("New Password") },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            visualTransformation = PasswordVisualTransformation()
                         )
 
                         Button(
-                            onClick = {
-                                // TODO: Implement update password logic
-                            },
+                            onClick = { /* Update password */ },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B82F6))
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF3E5A9E), // ✅ consistent
+                                contentColor = Color.White
+                            )
                         ) {
-                            Text("Update Password", color = Color.White)
+                            Text("Update Password")
                         }
                     }
 
                     Button(
                         onClick = { showEmailField = !showEmailField },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF3E5A9E), // ✅ consistent
+                            contentColor = Color.White
+                        )
                     ) {
                         Text(
-                            if (showEmailField) "Hide Email Update" else "Update Email Address",
-                            color = Color.White
+                            if (showEmailField) "Hide Email Update" else "Update Email Address"
                         )
                     }
 
@@ -143,27 +148,25 @@ fun ProfileScreen(navController: NavController, toggleTheme: () -> Unit) {
                         )
 
                         Button(
-                            onClick = {
-                                // TODO: Implement update email logic
-                            },
+                            onClick = { /* Update email */ },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B82F6))
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF3E5A9E),
+                                contentColor = Color.White
+                            )
                         ) {
-                            Text("Update Email", color = Color.White)
+                            Text("Update Email")
                         }
                     }
 
-
-
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
-                    // ⚙️ Preferences Section
                     Text(
                         text = "Preferences",
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -172,11 +175,11 @@ fun ProfileScreen(navController: NavController, toggleTheme: () -> Unit) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
-                    )  {
+                    ) {
                         Text(
                             text = "Dark Mode",
                             style = MaterialTheme.typography.bodyLarge,
-                            color = Color.Black
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Switch(
@@ -197,11 +200,14 @@ fun ProfileScreen(navController: NavController, toggleTheme: () -> Unit) {
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp), // Match height
-                        shape = RoundedCornerShape(24.dp), // Match curvature
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                            .height(48.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF3E5A9E),
+                            contentColor = Color.White
+                        )
                     ) {
-                        Text("Logout", color = Color.White)
+                        Text("Logout")
                     }
                 }
             }

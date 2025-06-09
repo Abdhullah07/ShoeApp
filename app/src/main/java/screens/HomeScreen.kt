@@ -1,11 +1,14 @@
 package com.example.shoeapp.screens
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,8 +24,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.shoeapp.R
 import com.example.shoeapp.model.Shoe
-import android.content.res.Configuration
-
 
 @Composable
 fun ShoeProductCard(
@@ -30,22 +31,31 @@ fun ShoeProductCard(
     onAddToCart: () -> Unit,
     onViewDetails: () -> Unit
 ) {
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 240.dp else 280.dp),
+            .height(
+                if (isLandscape) 280.dp else 300.dp // Increased landscape height
+            ),
         shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(if (isLandscape) 8.dp else 12.dp), // Reduced padding in landscape
             verticalArrangement = Arrangement.SpaceBetween
         ) {
+            // Image section with proper sizing
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(140.dp)
+                    .height(if (isLandscape) 160.dp else 140.dp) // Adjusted image height
                     .clip(MaterialTheme.shapes.medium),
                 contentAlignment = Alignment.Center
             ) {
@@ -54,32 +64,50 @@ fun ShoeProductCard(
                     contentDescription = product.name,
                     modifier = Modifier
                         .fillMaxHeight()
-                        .padding(6.dp),
+                        .padding(4.dp),
                     contentScale = ContentScale.Fit
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
+            // Text section with flexible spacing
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(product.name, fontSize = 16.sp, style = MaterialTheme.typography.titleMedium)
-                Text(product.price, fontSize = 14.sp, color = Color.Black)
+                Text(
+                    product.name,
+                    fontSize = if (isLandscape) 14.sp else 16.sp, // Smaller text in landscape
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = if (isLandscape) 1 else 2 // Limit lines in landscape
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "$${product.price}",
+                    fontSize = if (isLandscape) 12.sp else 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            // Button section - always visible
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
                 Button(
                     onClick = onViewDetails,
+                    modifier = Modifier
+                        .fillMaxWidth(if (isLandscape) 0.8f else 0.6f)
+                        .height(if (isLandscape) 36.dp else 40.dp), // Smaller button in landscape
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary
+                        containerColor = Color(0xFF3E5A9E),
+                        contentColor = Color.White
                     )
                 ) {
-                    Text(text = "View", fontSize = 12.sp)
+                    Text(
+                        text = "View",
+                        fontSize = if (isLandscape) 11.sp else 12.sp
+                    )
                 }
             }
         }
@@ -89,39 +117,46 @@ fun ShoeProductCard(
 @Composable
 fun HomeScreen(navController: NavController) {
     val newArrivals = listOf(
-        Shoe("Averin Runner", R.drawable.shoe5, "$129.99", "Designed for speed and all-day comfort"),
-        Shoe("Averin Flow", R.drawable.shoe6, "$149.99", "Maximum cushioning with a sleek build"),
-        Shoe("Averin Glide", R.drawable.shoe7, "$89.99", "Lightweight, breathable, and urban-ready"),
-        Shoe("Averin Core", R.drawable.shoe8, "$109.99", "Bold styling with stable performance")
+        Shoe("Averin Runner", R.drawable.shoe5, "129.99", "Designed for speed and all-day comfort"),
+        Shoe("Averin Flow", R.drawable.shoe6, "149.99", "Maximum cushioning with a sleek build"),
+        Shoe("Averin Glide", R.drawable.shoe7, "89.99", "Lightweight, breathable, and urban-ready"),
+        Shoe("Averin Core", R.drawable.shoe8, "109.99", "Bold styling with stable performance")
     )
+
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF9DBBFA))
-            .padding(16.dp)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(if (isLandscape) 8.dp else 16.dp) // Reduced padding in landscape
     ) {
-        // ✅ FIXED: Explicitly use the BoxWithConstraints receiver scope
         val screenWidth = this.maxWidth
-        val screenHeight = this.maxHeight
-
-        // ✅ RESPONSIVE: More columns in landscape/wider screens
         val columns = when {
-            screenWidth > 900.dp -> 4  // Very wide screens (tablets in landscape)
-            screenWidth > 600.dp -> 3  // Wide screens (tablets, landscape phones)
-            else -> 2               // Normal portrait phones
+            screenWidth > 900.dp -> if (isLandscape) 5 else 4 // More columns in landscape
+            screenWidth > 600.dp -> if (isLandscape) 4 else 3
+            else -> if (isLandscape) 3 else 2 // 3 columns in landscape, 2 in portrait
         }
 
-        Column {
-            // ✅ RESPONSIVE LOGO SECTION
-            val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-            val logoSize = if (isLandscape) 120.dp else 200.dp
-            val headerSpacing = if (isLandscape) 16.dp else 32.dp
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (isLandscape) {
+                        Modifier.verticalScroll(rememberScrollState()) // Make scrollable in landscape
+                    } else {
+                        Modifier
+                    }
+                )
+        ) {
+            val logoSize = if (isLandscape) 190.dp else 200.dp
+            val headerSpacing = if (isLandscape) 8.dp else 32.dp
 
+            // Header section - Always vertical layout
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp),
+                    .padding(top = if (isLandscape) 2.dp else 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -133,13 +168,12 @@ fun HomeScreen(navController: NavController) {
                             .clip(MaterialTheme.shapes.medium),
                         contentScale = ContentScale.Fit
                     )
-                    // ✅ FIXED: Always show the slogan text
                     Text(
                         text = "Where Comfort Meets Confidence",
-                        fontSize = if (isLandscape) 16.sp else 19.sp,
-                        modifier = Modifier.offset(y = (-16).dp),
+                        fontSize = if (isLandscape) 18.sp else 19.sp,
+                        modifier = Modifier.offset(y = if (isLandscape) (-8).dp else (-16).dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.Black
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 }
             }
@@ -150,16 +184,27 @@ fun HomeScreen(navController: NavController) {
                 text = "New Arrivals",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 8.dp)
+                modifier = Modifier.padding(start = 8.dp),
+                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = if (isLandscape) 18.sp else 22.sp
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(if (isLandscape) 8.dp else 12.dp))
 
+            // Grid section
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.fillMaxSize()
+                verticalArrangement = Arrangement.spacedBy(if (isLandscape) 12.dp else 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (isLandscape) 8.dp else 16.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (isLandscape) {
+                            Modifier.height(400.dp) // Fixed height in landscape to prevent scrolling issues
+                        } else {
+                            Modifier.fillMaxSize()
+                        }
+                    )
             ) {
                 items(newArrivals) { product ->
                     ShoeProductCard(

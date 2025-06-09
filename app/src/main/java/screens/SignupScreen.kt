@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.shoeapp.navigation.Screen
 import androidx.compose.ui.text.withStyle
-
+import androidx.compose.foundation.background
 
 @Composable
 fun SignupScreen(navController: NavController) {
@@ -28,6 +28,7 @@ fun SignupScreen(navController: NavController) {
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background) // ✅ dark/light adaptive
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -40,7 +41,9 @@ fun SignupScreen(navController: NavController) {
                     shape = RoundedCornerShape(12.dp)
                 ),
             shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface // ✅ adaptive card
+            ),
             elevation = CardDefaults.cardElevation(6.dp)
         ) {
             Column(
@@ -54,7 +57,7 @@ fun SignupScreen(navController: NavController) {
                     text = "Sign Up At Averin",
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 32.dp)
                 )
 
@@ -90,7 +93,11 @@ fun SignupScreen(navController: NavController) {
                     onClick = { navController.navigate(Screen.Login.route) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .height(56.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF3E5A9E), // ✅ locked blue
+                        contentColor = Color.White
+                    )
                 ) {
                     Text("Sign Up", fontSize = 18.sp)
                 }
@@ -106,7 +113,8 @@ fun SignupScreen(navController: NavController) {
                             withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
                                 append("Login")
                             }
-                        }
+                        },
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }

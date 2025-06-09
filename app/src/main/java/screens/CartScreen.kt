@@ -16,9 +16,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.BoxWithConstraints
-
 
 @Composable
 fun CartScreen(
@@ -31,9 +29,9 @@ fun CartScreen(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF9DBBFA))
+            .background(MaterialTheme.colorScheme.background) // ✅ Adaptive background
     ) {
-        val isLandscape = this.maxWidth > 600.dp // ✅ Using scope properly
+        val isLandscape = this.maxWidth > 600.dp
 
         if (isLandscape) {
             Row(
@@ -62,17 +60,26 @@ fun CartScreen(
                         .padding(8.dp),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Your Cart", style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        "Your Cart",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground // ✅ Theme-aware text
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = "Total: $ %.2f".format(total),
                         fontSize = 20.sp,
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground // ✅ Text color
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         onClick = { /* Checkout logic */ },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF3E5A9E), // ✅ Blue button
+                            contentColor = Color.White
+                        )
                     ) {
                         Text("Checkout")
                     }
@@ -84,12 +91,16 @@ fun CartScreen(
                     .fillMaxSize()
                     .padding(16.dp)
             ) {
-                Text("Your Cart", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Your Cart",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 if (cartItems.isEmpty()) {
-                    Text("Cart is empty", fontSize = 18.sp)
+                    Text("Cart is empty", fontSize = 18.sp, color = MaterialTheme.colorScheme.onBackground)
                 } else {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
@@ -107,14 +118,19 @@ fun CartScreen(
                     Text(
                         text = "Total: $ %.2f".format(total),
                         fontSize = 20.sp,
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Button(
                         onClick = { /* Checkout logic */ },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF3E5A9E),
+                            contentColor = Color.White
+                        )
                     ) {
                         Text("Checkout")
                     }
@@ -129,7 +145,9 @@ fun CartItemRow(item: Shoe, onRemove: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(2.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface // ✅ Dark/light adaptive card
+        ),
         shape = RoundedCornerShape(12.dp)
     ) {
         Row(
@@ -148,9 +166,17 @@ fun CartItemRow(item: Shoe, onRemove: () -> Unit) {
             )
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(item.name, fontSize = 16.sp, style = MaterialTheme.typography.titleMedium)
-                Text("$ ${item.price}", fontSize = 14.sp,color = Color.Black)
-
+                Text(
+                    item.name,
+                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    "$ ${item.price}",
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
 
             TextButton(onClick = onRemove) {
